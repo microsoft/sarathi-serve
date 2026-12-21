@@ -272,7 +272,9 @@ class SequenceState:
         self._status = status
 
     def on_prompt_processing_completed(self) -> None:
-        self._prompt_processing_completed_at = time.monotonic()
+        # Recomputing the KV cache after preemption must not move the first token.
+        if self._prompt_processing_completed_at is None:
+            self._prompt_processing_completed_at = time.monotonic()
 
     def on_token_generated(self) -> None:
         current_time = time.monotonic()
